@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LLM gateway console · live demo</title>
+<meta name="description" content="Operator console for a small LLM gateway: routing, retries, circuit breakers, budgets, caching and PII redaction, running in the browser against simulated providers." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Azeret+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f1eee6; --panel: #faf8f2; --ink: #1d1c1a; --mute: #6a655b; --rule: #d9d3c5; --rule-2: #e8e3d7;
+    --accent: #c4401a; --accent-bg: #f6e3da; --ok: #3c3b37;
+    --sans: "Archivo", "Helvetica Neue", Arial, sans-serif; --mono: "Azeret Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14.5px/1.5 var(--sans); }
+  a { color: inherit; }
+  button, select, textarea, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .mono { font-family: var(--mono); font-feature-settings: "tnum"; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 20px; }
+
+  .banner { background: var(--ink); color: #eee9dc; font-size: 12.5px; }
+  .banner .wrap { padding-top: 8px; padding-bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: space-between; }
+  .banner a { text-underline-offset: 2px; }
+
+  header.top { padding: 26px 0 18px; }
+  header.top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 48px; align-items: end; }
+  h1 { font: 700 30px/1.05 var(--sans); letter-spacing: -0.8px; margin: 0; }
+  h1 small { display: block; font: 500 12px var(--mono); color: var(--mute); letter-spacing: 0; margin-bottom: 8px; }
+  header p { margin: 0; color: #3c3a35; max-width: 62ch; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; padding-bottom: 16px; }
+  .col { display: grid; gap: 16px; min-width: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--rule); min-width: 0; }
+  .panel > h2 { margin: 0; padding: 11px 16px; font: 600 12px var(--mono); letter-spacing: .02em; text-transform: uppercase; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .panel > h2 span { font-weight: 400; color: var(--mute); text-transform: none; }
+  .body { padding: 14px 16px; }
+
+  .seg { display: inline-flex; border: 1px solid var(--ink); }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { padding: 6px 12px; cursor: pointer; font-size: 13.5px; border-right: 1px solid var(--ink); }
+  .seg label:last-child { border-right: 0; }
+  .seg input:checked + label { background: var(--ink); color: var(--panel); }
+  .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px; }
+  .field > b { font: 500 11.5px var(--mono); color: var(--mute); min-width: 52px; font-weight: 500; }
+  .hint { font: 12px var(--mono); color: var(--mute); }
+  textarea { width: 100%; min-height: 96px; resize: vertical; padding: 10px 12px; border: 1px solid var(--ink); background: #fffdf8; border-radius: 0; line-height: 1.45; }
+  textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .btn { border: 1px solid var(--ink); background: var(--panel); padding: 7px 13px; font-size: 13.5px; border-radius: 0; }
+  .btn:hover { background: var(--ink); color: var(--panel); }
+  .btn.primary { background: var(--ink); color: var(--panel); font-weight: 600; }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); }
+  .btn.break { border-color: var(--accent); color: var(--accent); }
+  .btn.break:hover { background: var(--accent); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn:disabled:hover { background: var(--panel); color: inherit; }
+  .group { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 14px; }
+  .group h3 { margin: 0 0 8px; font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: .02em; }
+  .group h3 em { font-style: normal; color: var(--accent); }
+  .toggles { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .toggles label { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; font-size: 13.5px; }
+  .toggles input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+  .progress { height: 3px; background: var(--rule-2); margin-top: 10px; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--accent); }
+
+  /* trace */
+  .trace { list-style: none; margin: 0; padding: 0; }
+  .trace li { display: grid; grid-template-columns: 62px 74px minmax(0, 1fr); gap: 8px; padding: 7px 16px; border-bottom: 1px solid var(--rule-2); font-size: 13.5px; animation: in .22s both; animation-delay: calc(var(--i) * 55ms); }
+  .instant .trace li { animation: none; }
+  @keyframes in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  .trace .t { font: 12px var(--mono); color: var(--mute); padding-top: 1px; }
+  .trace .k { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .02em; padding-top: 2px; }
+  .trace .bad .k, .trace .bad .d { color: var(--accent); }
+  .trace code { font: 12px var(--mono); background: var(--rule-2); padding: 0 4px; word-break: break-word; }
+  .trace .sent { display: block; margin-top: 5px; padding: 7px 9px; background: #fffdf8; border: 1px dashed var(--rule); font: 12px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  .trace mark { background: var(--accent-bg); color: var(--accent); padding: 0 2px; font-weight: 600; }
+  .verdict { padding: 12px 16px; border-top: 1px solid var(--ink); display: grid; gap: 6px; font-size: 13.5px; }
+  .verdict.bad { background: var(--accent-bg); }
+  .verdict b { font-weight: 600; }
+  .verdict .reply { font: 12.5px/1.5 var(--mono); color: #3c3a35; word-break: break-word; }
+  .empty { padding: 22px 16px; color: var(--mute); }
+  .empty p { margin: 0 0 6px; }
+  .empty b { color: var(--ink); font-weight: 600; }
+
+  /* dashboard */
+  .spend { display: grid; gap: 12px; }
+  .spend .line { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+  .spend .name { font-weight: 600; }
+  .track { height: 14px; background: var(--rule-2); position: relative; border: 1px solid var(--rule); }
+  .track i { position: absolute; inset: 0 auto 0 0; background: var(--ok); }
+  .track.hot i { background: var(--accent); }
+  .spend .nums { font: 12px var(--mono); text-align: right; white-space: nowrap; }
+  .spend .nums s { text-decoration: none; color: var(--mute); }
+  .spend .blk { color: var(--accent); font: 600 11.5px var(--mono); grid-column: 2 / 4; margin-top: -6px; }
+  .health { display: grid; gap: 14px; }
+  .prov { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+  .prov .n { font: 600 12.5px var(--mono); }
+  .pill { font: 600 11px var(--mono); padding: 1px 7px; border: 1px solid var(--ink); text-transform: uppercase; letter-spacing: .02em; }
+  .pill.open { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pill.half-open { border-color: var(--accent); color: var(--accent); }
+  .strip { display: flex; gap: 2px; height: 18px; align-items: stretch; overflow: hidden; }
+  .strip i { flex: 0 0 5px; background: var(--ok); opacity: .8; }
+  .strip i.e { background: var(--accent); opacity: 1; }
+  .strip i.r { background: var(--panel); outline: 1px solid var(--accent); outline-offset: -1px; }
+  .strip .none { font: 12px var(--mono); color: var(--mute); align-self: center; }
+  .prov .meta { grid-column: 2 / 4; font: 11.5px var(--mono); color: var(--mute); }
+  .prov .tag { color: var(--accent); font-weight: 600; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font: 11.5px var(--mono); color: var(--mute); margin-top: 12px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; background: var(--ok); }
+  .legend i.e { background: var(--accent); } .legend i.r { background: var(--panel); outline: 1px solid var(--accent); outline-offset: -1px; }
+  svg.hist { width: 100%; height: auto; display: block; }
+  svg.hist text { font: 10.5px var(--mono); fill: var(--mute); }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th { text-align: left; font: 500 11px var(--mono); color: var(--mute); padding: 6px 10px; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+  td { padding: 6px 10px; border-bottom: 1px solid var(--rule-2); white-space: nowrap; font-family: var(--mono); font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  tr.pick { cursor: pointer; }
+  tr.pick:hover td { background: var(--rule-2); }
+  tr.sel td { background: var(--rule-2); }
+  td.bad { color: var(--accent); font-weight: 600; }
+  .kpis { display: flex; flex-wrap: wrap; gap: 4px 22px; font: 12px var(--mono); color: var(--mute); margin-bottom: 12px; }
+  .kpis b { color: var(--ink); font-weight: 600; }
+
+  .measured { margin-bottom: 40px; }
+  .measured table th:first-child, .measured table td:first-child { font-family: var(--sans); font-size: 13.5px; }
+  .measured td { font-size: 12.5px; }
+  .measured td.win { font-weight: 600; }
+  .measured .note { padding: 12px 16px; font-size: 13px; color: var(--mute); border-top: 1px solid var(--rule); }
+  .match { padding: 9px 16px; border-top: 1px solid var(--rule); font: 12px var(--mono); }
+  footer { padding: 0 0 36px; font: 12px var(--mono); color: var(--mute); }
+
+  @media (max-width: 1020px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    header.top .wrap { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 16px; }
+    h1 { font-size: 26px; }
+    .trace li { grid-template-columns: 50px minmax(0, 1fr); }
+    .trace .t { grid-row: 1; }
+    .trace .k { grid-column: 2; grid-row: 1; }
+    .trace .d { grid-column: 1 / 3; }
+    .spend .line { grid-template-columns: 54px minmax(0, 1fr); }
+    .spend .nums { grid-column: 1 / 3; text-align: left; }
+    .spend .blk { grid-column: 1 / 3; margin-top: 0; }
+    .prov { grid-template-columns: 70px minmax(0, 1fr); }
+    .prov .pill { justify-self: end; grid-row: 1; grid-column: 2; }
+    .prov .strip { grid-column: 1 / 3; }
+    .prov .meta { grid-column: 1 / 3; }
+    .hide-s { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="banner"><div class="wrap">
+  <span><b>Live demo by EmSoft.</b> Vela Freight is a fictional logistics company. Providers are offline stand-ins and all prices are fictional.</span>
+  <a href="https://github.com/enxo7899/llm-gateway">Source on GitHub</a>
+</div></div>
+
+<header class="top"><div class="wrap">
+  <h1><small>llm-gateway · operator console</small>Vela Freight LLM gateway</h1>
+  <p>Support, sales and ops call chat models through one gateway. Send a request, break a provider, drain a budget, and watch each decision the gateway makes. This page runs the same <span class="mono">src/</span> code as the server and the tests.</p>
+</div></header>
+
+<main class="wrap">
+<div class="grid" id="app">
+  <div class="col">
+    <section class="panel" aria-labelledby="h-compose">
+      <h2 id="h-compose">Request composer <span>offline stand-in providers</span></h2>
+      <div class="body">
+        <div class="field"><b>Team</b>
+          <div class="seg" id="seg-team" role="radiogroup" aria-label="Team"></div>
+          <span class="hint" id="team-hint"></span></div>
+        <div class="field"><b>Quality</b>
+          <div class="seg" id="seg-tier" role="radiogroup" aria-label="Quality tier">
+            <input type="radio" name="tier" id="tier1" value="1" checked><label for="tier1">basic</label>
+            <input type="radio" name="tier" id="tier2" value="2"><label for="tier2">standard</label>
+            <input type="radio" name="tier" id="tier3" value="3"><label for="tier3">careful</label>
+          </div>
+          <span class="hint" id="tier-hint"></span></div>
+        <textarea id="prompt" aria-label="Prompt" spellcheck="false"></textarea>
+        <div class="row">
+          <button class="btn primary" id="send">Send request</button>
+          <button class="btn" id="sample">Load a sample prompt</button>
+        </div>
+
+        <div class="group">
+          <h3>Inject faults</h3>
+          <div class="toggles">
+            <label><input type="checkbox" id="f-a-down"> provider-a down</label>
+            <label><input type="checkbox" id="f-b-slow"> +1500 ms on provider-b</label>
+            <button class="btn" id="f-sales">Sales budget nearly spent</button>
+            <button class="btn" id="reset">Reset console</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Try to break it</h3>
+          <div class="row" style="margin-top:0">
+            <button class="btn break" id="b-card">Send a card number and a phone</button>
+            <button class="btn break" id="b-budget">Exceed the sales budget</button>
+            <button class="btn break" id="b-burst">Burst 45 ops requests</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Replay a day</h3>
+          <div class="row" style="margin-top:0">
+            <button class="btn primary" id="replay">Replay a day</button>
+            <label class="toggles"><span style="display:inline-flex;gap:7px;align-items:center"><input type="checkbox" id="r-outage" checked style="accent-color:var(--accent);width:16px;height:16px;margin:0"> with the three provider incidents</span></label>
+            <span class="hint" id="clock"></span>
+          </div>
+          <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-trace">
+      <h2 id="h-trace">Decision trace <span id="trace-title"></span></h2>
+      <div id="trace"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="panel" aria-labelledby="h-spend">
+      <h2 id="h-spend">Spend today vs budget <span>EUR, fictional prices</span></h2>
+      <div class="body"><div class="kpis" id="kpis"></div><div class="spend" id="spend"></div></div>
+    </section>
+    <section class="panel" aria-labelledby="h-health">
+      <h2 id="h-health">Provider health <span>last 40 attempts</span></h2>
+      <div class="body"><div class="health" id="health"></div>
+        <div class="legend"><span><i></i>ok</span><span><i class="e"></i>error or timeout</span><span><i class="r"></i>429, asked us to wait</span></div></div>
+    </section>
+    <section class="panel" aria-labelledby="h-lat">
+      <h2 id="h-lat">Latency of answered requests <span id="lat-sub"></span></h2>
+      <div class="body" id="hist"></div>
+    </section>
+    <section class="panel" aria-labelledby="h-recent">
+      <h2 id="h-recent">Recent requests <span>click a row to see its trace</span></h2>
+      <div class="tablewrap" id="recent"></div>
+    </section>
+  </div>
+</div>
+
+<section class="panel measured" aria-labelledby="h-meas">
+  <h2 id="h-meas">Measured: one seeded day, three ways <span id="meas-sub"></span></h2>
+  <div class="tablewrap" id="measured"></div>
+  <div class="match" id="match" hidden></div>
+  <div class="note" id="meas-note"></div>
+</section>
+<footer>Every number on this page is computed by code in the repo. <span class="mono">npm run benchmark</span> regenerates <span class="mono">docs/results.json</span>.</footer>
+</main>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

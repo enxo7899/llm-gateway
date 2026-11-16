@@ -1,0 +1,243 @@
+{
+  "generatedBy": "node scripts/benchmark.mjs",
+  "note": "Simulated providers on a virtual clock, one seeded day of fictional Vela Freight traffic. Prices are fictional and chosen only to make the demo meaningful.",
+  "seed": 2026,
+  "requests": 1500,
+  "duplicatesInTraffic": {
+    "exact": 178,
+    "near": 101,
+    "withPii": 103
+  },
+  "incidents": [
+    {
+      "provider": "provider-a",
+      "fromMs": 36000000,
+      "toMs": 41400000,
+      "down": true
+    },
+    {
+      "provider": "provider-b",
+      "fromMs": 50400000,
+      "toMs": 53100000,
+      "extraLatencyMs": 1200,
+      "errorRate": 0.5
+    },
+    {
+      "provider": "provider-c",
+      "fromMs": 55800000,
+      "toMs": 57600000,
+      "extraLatencyMs": 3000,
+      "errorRate": 0.2
+    }
+  ],
+  "caps": {
+    "support": 0.8,
+    "sales": 0.3,
+    "ops": 0.6
+  },
+  "models": [
+    {
+      "id": "a-lite",
+      "provider": "provider-a",
+      "quality": 1,
+      "inPerM": 0.15,
+      "outPerM": 0.6
+    },
+    {
+      "id": "a-plus",
+      "provider": "provider-a",
+      "quality": 2,
+      "inPerM": 0.9,
+      "outPerM": 3.6
+    },
+    {
+      "id": "b-fast",
+      "provider": "provider-b",
+      "quality": 1,
+      "inPerM": 0.25,
+      "outPerM": 1
+    },
+    {
+      "id": "b-pro",
+      "provider": "provider-b",
+      "quality": 2,
+      "inPerM": 1.2,
+      "outPerM": 4.8
+    },
+    {
+      "id": "c-balanced",
+      "provider": "provider-c",
+      "quality": 2,
+      "inPerM": 2.4,
+      "outPerM": 9.6
+    },
+    {
+      "id": "c-careful",
+      "provider": "provider-c",
+      "quality": 3,
+      "inPerM": 6,
+      "outPerM": 24
+    }
+  ],
+  "settings": {
+    "attemptsPerProvider": 2,
+    "baseBackoffMs": 200,
+    "maxBackoffMs": 3000,
+    "maxRetryAfterMs": 4000,
+    "attemptTimeoutMs": 4000,
+    "deadlineMs": 12000,
+    "maxTokens": 512,
+    "breaker": {
+      "failureThreshold": 4,
+      "cooldownMs": 30000,
+      "halfOpenMax": 1
+    },
+    "cache": {
+      "ttlMs": 3600000,
+      "nearThreshold": 0.9,
+      "maxEntriesPerTeam": 400
+    }
+  },
+  "runs": {
+    "direct-provider-c": {
+      "requests": 1500,
+      "served": 1468,
+      "errors": 32,
+      "errorRatePct": 2.13,
+      "blockedByBudget": 0,
+      "blockedByRateLimit": 0,
+      "totalCostEur": 3.415,
+      "costPer1000ServedEur": 2.3263,
+      "p50Ms": 1510,
+      "p95Ms": 3127,
+      "cacheHitRatePct": 0,
+      "cacheHits": 0,
+      "redactedItems": 0,
+      "piiItemsSentUpstream": 166,
+      "retries": 0,
+      "requestsServedAfterFallback": 0,
+      "answeredBelowRequestedQuality": 0,
+      "spendByTeamEur": {
+        "support": 1.6265,
+        "sales": 0.6867,
+        "ops": 1.1018
+      },
+      "blockedByTeam": {
+        "support": 0,
+        "sales": 0,
+        "ops": 0
+      }
+    },
+    "direct-provider-a": {
+      "requests": 1500,
+      "served": 1196,
+      "errors": 304,
+      "errorRatePct": 20.27,
+      "blockedByBudget": 0,
+      "blockedByRateLimit": 0,
+      "totalCostEur": 0.5762,
+      "costPer1000ServedEur": 0.4818,
+      "p50Ms": 906,
+      "p95Ms": 1841,
+      "cacheHitRatePct": 0,
+      "cacheHits": 0,
+      "redactedItems": 0,
+      "piiItemsSentUpstream": 166,
+      "retries": 0,
+      "requestsServedAfterFallback": 0,
+      "answeredBelowRequestedQuality": 130,
+      "spendByTeamEur": {
+        "support": 0.2927,
+        "sales": 0.105,
+        "ops": 0.1785
+      },
+      "blockedByTeam": {
+        "support": 0,
+        "sales": 0,
+        "ops": 0
+      }
+    },
+    "gateway": {
+      "requests": 1500,
+      "served": 1499,
+      "errors": 1,
+      "errorRatePct": 0.07,
+      "blockedByBudget": 0,
+      "blockedByRateLimit": 0,
+      "totalCostEur": 1.2192,
+      "costPer1000ServedEur": 0.8134,
+      "p50Ms": 811,
+      "p95Ms": 2143,
+      "cacheHitRatePct": 13.4,
+      "cacheHits": 201,
+      "redactedItems": 166,
+      "piiItemsSentUpstream": 0,
+      "retries": 157,
+      "requestsServedAfterFallback": 190,
+      "answeredBelowRequestedQuality": 0,
+      "spendByTeamEur": {
+        "support": 0.577,
+        "sales": 0.231,
+        "ops": 0.4113
+      },
+      "blockedByTeam": {
+        "support": 0,
+        "sales": 0,
+        "ops": 0
+      },
+      "upstreamCalls": 1456,
+      "capsEur": {
+        "support": 0.8,
+        "sales": 0.3,
+        "ops": 0.6
+      },
+      "everyTeamWithinCap": true,
+      "callsByProvider": {
+        "provider-a": 1144,
+        "provider-b": 194,
+        "provider-c": 118
+      }
+    },
+    "gateway-tight-budgets": {
+      "requests": 1500,
+      "served": 944,
+      "errors": 2,
+      "errorRatePct": 0.13,
+      "blockedByBudget": 554,
+      "blockedByRateLimit": 0,
+      "totalCostEur": 0.7291,
+      "costPer1000ServedEur": 0.7724,
+      "p50Ms": 782,
+      "p95Ms": 2088,
+      "cacheHitRatePct": 13.8,
+      "cacheHits": 130,
+      "redactedItems": 166,
+      "piiItemsSentUpstream": 0,
+      "retries": 122,
+      "requestsServedAfterFallback": 168,
+      "answeredBelowRequestedQuality": 0,
+      "spendByTeamEur": {
+        "support": 0.3997,
+        "sales": 0.0797,
+        "ops": 0.2497
+      },
+      "blockedByTeam": {
+        "support": 221,
+        "sales": 159,
+        "ops": 174
+      },
+      "upstreamCalls": 938,
+      "capsEur": {
+        "support": 0.4,
+        "sales": 0.08,
+        "ops": 0.25
+      },
+      "everyTeamWithinCap": true,
+      "callsByProvider": {
+        "provider-a": 696,
+        "provider-b": 171,
+        "provider-c": 71
+      }
+    }
+  }
+}

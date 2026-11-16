@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "company": "Vela Freight",
+    "note": "Vela Freight is a fictional logistics company. Every name, email, phone number, card and IBAN below is invented (cards are public test numbers, IBANs are public documentation examples)."
+  },
+  "teams": { "support": 0.50, "sales": 0.18, "ops": 0.32 },
+  "hourWeights": [0, 0, 0, 0, 0, 1, 2, 5, 8, 10, 10, 9, 6, 7, 9, 9, 7, 4, 2, 1, 0, 0, 0, 0],
+  "duplicateRate": 0.12,
+  "nearDuplicateRate": 0.07,
+  "generated": {
+    "order": { "prefix": "VF-", "digits": 6 },
+    "container": { "prefix": "VELU", "digits": 7 },
+    "delay_days": { "min": 1, "max": 9 },
+    "pallets": { "min": 4, "max": 38 },
+    "amount": { "min": 8, "max": 90 }
+  },
+  "pools": {
+    "support_msg": [
+      "Hi, my shipment {order} was meant to arrive Tuesday and nobody has told me anything. Where is it?",
+      "The driver left two pallets in the rain and the boxes are soaked. Order {order}.",
+      "Your invoice for {order} charges me twice for the tail-lift. Please fix it.",
+      "Tracking for {order} has said 'in transit' for five days now.",
+      "We need to change the delivery address for {order} to our second warehouse before Friday.",
+      "Pergjigjuni ju lutem: ngarkesa {order} nuk ka mberritur ende ne depo.",
+      "Buongiorno, la merce dell'ordine {order} e arrivata incompleta, mancano tre scatole.",
+      "Can you resend the proof of delivery for {order}? Our accountant needs it."
+    ],
+    "faq": [
+      "What is the maximum weight per pallet we accept?",
+      "How do I claim for a damaged parcel?",
+      "What are the pickup hours at the Durres depot?",
+      "Can I change the delivery date after booking?",
+      "Do you deliver on Saturdays?",
+      "How is the fuel surcharge calculated?",
+      "What documents do I need for a shipment to Italy?",
+      "How do I get a proof of delivery?"
+    ],
+    "lang": ["English", "Italian", "Albanian"],
+    "delay_reason": ["a customs inspection at the border", "a truck breakdown near Shkoder", "a ferry cancellation at Bari", "a strike at the receiving depot", "bad weather on the Adriatic coast"],
+    "remedy": ["a 10% credit on the next booking", "free re-delivery", "priority loading next week", "a refund of the tail-lift fee"],
+    "name": ["Elira Hoxha", "Marco Bellini", "Besnik Kola", "Giulia Ferri", "Arta Dervishi", "Luca Moretti"],
+    "email": ["elira.hoxha@example.com", "marco.bellini@example.org", "besnik@example.com", "giulia.ferri@example.net", "arta.d@example.com"],
+    "phone": ["+355 69 555 0142", "+39 345 555 0187", "+355 68 555 0231", "+39 06 5550 1234", "069 555 0310"],
+    "card": ["4111 1111 1111 1111", "5555 5555 5555 4444", "3782 822463 10005"],
+    "iban": ["AL47 2121 1009 0000 0002 3569 8741", "IT60 X054 2811 1010 0000 0123 456"],
+    "company": ["Adriatic Tiles", "Bellavista Foods", "Shkodra Timber", "Nord Cucine", "Olive & Co", "Kruja Textiles"],
+    "city": ["Tirana", "Bari", "Milan", "Durres", "Vlore", "Verona"],
+    "route": ["Tirana to Bari", "Durres to Ancona", "Milan to Tirana", "Vlore to Brindisi", "Verona to Durres"],
+    "clause": [
+      "The carrier's liability is limited to 8.33 SDR per kilogram unless the shipper declares a higher value in writing before loading.",
+      "Either party may terminate on 30 days notice, but the shipper remains liable for any storage charges accrued after notice.",
+      "Fuel surcharges are adjusted monthly according to the published index and apply to all open bookings.",
+      "Claims for damage must be notified within 7 days of delivery, failing which the carrier is discharged from liability.",
+      "The shipper warrants that the goods are not dangerous goods under ADR unless declared on the booking form."
+    ],
+    "call_notes": [
+      "Spoke to the buyer. They want weekly pickups, are unhappy with last quarter's delays, and will decide after seeing a revised rate. Need to send a quote by Thursday.",
+      "Procurement asked about insurance cover for glassware. Open question on cold-chain. Meeting again in two weeks.",
+      "Customer compares us with two other carriers on price only. Offered a volume discount above 20 pallets a week."
+    ],
+    "ops_note": [
+      "{container} discharged at Durres 06:40, customs hold pending, ETA to depot 18:00.",
+      "{container} still on vessel, berth delayed, new ETA Bari tomorrow 09:30.",
+      "{container} cleared, driver assigned, expected at Tirana depot 14:15."
+    ],
+    "customs_note": [
+      "Inspection requested because the HS code on the invoice does not match the packing list.",
+      "Missing EUR.1 certificate, broker is chasing the supplier."
+    ],
+    "port": ["Durres", "Bari", "Vlore", "Ancona"],
+    "slot": ["Wednesday 08:00 to 10:00", "Thursday 13:00 to 15:00", "Friday 07:30 to 09:30"]
+  },
+  "prompts": [
+    { "team": "support", "tier": 1, "weight": 5, "text": "Classify this customer message as one of: delay, damage, invoice, tracking, address, other. Reply with the label only.\n\nMessage: {support_msg}" },
+    { "team": "support", "tier": 2, "weight": 4, "text": "Draft a polite reply in {lang} to a customer. Shipment {order} is {delay_days} days late because of {delay_reason}. Offer {remedy}. Keep it under 90 words." },
+    { "team": "support", "tier": 1, "weight": 2, "text": "Extract the shipment id and the action the customer wants from this message and return JSON.\n\n\"{support_msg}\"" },
+    { "team": "support", "tier": 2, "weight": 3, "text": "Answer this customer question using our standard policy, in two or three sentences: {faq}" },
+    { "team": "support", "tier": 2, "weight": 2, "text": "Summarise this ticket for the shift handover in three bullet points.\n\nCustomer: {support_msg}\nAgent: We have asked the depot about {order} and will update by 16:00.\nCustomer: {support_msg}" },
+    { "team": "support", "tier": 3, "weight": 1, "text": "A customer says pallet {order} arrived damaged and is threatening to cancel a contract worth {amount} thousand euro. Write a careful, de-escalating reply and list what we must verify internally before promising any compensation." },
+    { "team": "support", "tier": 2, "weight": 0.8, "pii": true, "text": "Customer {name} wrote from {email} and can be reached on {phone}. Summarise the complaint and propose next steps.\n\nComplaint: {support_msg}" },
+    { "team": "support", "tier": 1, "weight": 0.4, "pii": true, "text": "A customer pasted their card number {card} into the chat while paying for {order}. Write a short reply telling them not to share card numbers and how to pay securely." },
+    { "team": "sales", "tier": 1, "weight": 3, "text": "Extract company name, city and weekly pallet volume from this enquiry and return JSON.\n\nEnquiry: Hello, we are {company} in {city} and need about {pallets} pallets a week on {route}." },
+    { "team": "sales", "tier": 2, "weight": 4, "text": "Write a first-response email to {company} in {city}. They asked for a quote for {pallets} pallets per week on the {route} lane. Mention our weekly departures and ask for pickup hours." },
+    { "team": "sales", "tier": 2, "weight": 2, "text": "Turn these call notes into a short list of next steps with owners.\n\nNotes: {call_notes}" },
+    { "team": "sales", "tier": 3, "weight": 1.2, "text": "Review this contract clause for risk to Vela Freight and suggest a safer wording.\n\nClause: {clause}" },
+    { "team": "sales", "tier": 2, "weight": 0.7, "pii": true, "text": "Prepare a follow-up for {name} ({email}, {phone}) about the {route} lane. Keep it friendly and under 80 words." },
+    { "team": "sales", "tier": 1, "weight": 0.3, "pii": true, "text": "Does this IBAN look correctly formatted for the supplier deposit? {iban}" },
+    { "team": "ops", "tier": 1, "weight": 4, "text": "Extract container id, port and ETA from this note and return JSON.\n\nNote: {ops_note}" },
+    { "team": "ops", "tier": 2, "weight": 3, "text": "Write a short dispatch update for the driver on the {route} lane: {delay_reason}, expected delay {delay_days} days. Give the new pickup guidance." },
+    { "team": "ops", "tier": 2, "weight": 2, "text": "Summarise the customs hold for {order} in two sentences for the dispatcher: {customs_note}" },
+    { "team": "ops", "tier": 3, "weight": 1.2, "text": "{pallets} pallets are stuck at {port} because of {delay_reason}. Compare two reroute options with cost, risk and customer impact, and recommend one." },
+    { "team": "ops", "tier": 2, "weight": 2, "text": "Answer for the depot team: {faq}" },
+    { "team": "ops", "tier": 1, "weight": 0.5, "pii": true, "text": "Driver {name} can be reached on {phone}. Confirm the pickup window {slot} in one sentence." }
+  ]
+}
