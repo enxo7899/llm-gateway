@@ -57,7 +57,8 @@ const results = {
     'gateway-tight-budgets': await run('gateway', TIGHT),
   },
 };
-writeFileSync(new URL('../docs/results.json', import.meta.url), JSON.stringify(results, null, 2) + '\n');
+// BENCHMARK_OUT lets the test suite check that the committed results still match the code.
+writeFileSync(process.env.BENCHMARK_OUT || new URL('../docs/results.json', import.meta.url), JSON.stringify(results, null, 2) + '\n');
 for (const [k, v] of Object.entries(results.runs)) {
   console.log(`${k.padEnd(18)} cost EUR ${v.totalCostEur}  p50 ${v.p50Ms}ms  p95 ${v.p95Ms}ms  errors ${v.errorRatePct}%  cache ${v.cacheHitRatePct}%  blocked ${v.blockedByBudget}  redacted ${v.redactedItems}  pii upstream ${v.piiItemsSentUpstream}`);
 }

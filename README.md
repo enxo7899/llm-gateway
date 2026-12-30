@@ -1,5 +1,7 @@
 # LLM gateway: cost control and reliability for company LLM features
 
+[![tests](https://github.com/enxo7899/llm-gateway/actions/workflows/pages.yml/badge.svg)](https://github.com/enxo7899/llm-gateway/actions/workflows/pages.yml) [![live demo](https://img.shields.io/badge/live_demo-open-c4401a)](https://enxo7899.github.io/llm-gateway/) [![licence: MIT](https://img.shields.io/badge/licence-MIT-555)](LICENSE)
+
 When several teams call chat models directly, one provider outage becomes your outage, one chatty script empties the budget, and customer data leaves the building in prompts. This gateway sits in front of the providers and fixes all three, with no runtime dependencies.
 
 **▶ Live demo: https://enxo7899.github.io/llm-gateway/** (press "Send a card number and a phone", then "Replay a day")
@@ -33,7 +35,7 @@ The demo context is Vela Freight, a fictional logistics company whose support, s
 | Personal data items sent to providers | 166 | 166 | **0** |
 | Answered below the requested quality | 0 | 130 | **0** |
 
-With deliberately tight budgets the gateway hard-blocked 554 requests and every team stayed within its cap. The cheapest direct option costs less because it is the weakest model: it fails 1 request in 5 and answers 130 careful-tier requests with a model below the requested quality. The gateway's p95 is higher than provider-a's because retries and fallbacks add time to the unlucky requests.
+With deliberately tight budgets the gateway hard-blocked 280 requests and every team stayed within its cap. The cheapest direct option costs less because it is the weakest model: it fails 1 request in 5 and answers 130 careful-tier requests with a model below the requested quality. The gateway's p95 is higher than provider-a's because retries and fallbacks add time to the unlucky requests.
 
 ## How it works
 
@@ -97,7 +99,7 @@ Without `TEAM_KEYS` the `x-team` header is trusted, which is for local developme
 - Token counts for the budget reserve are characters divided by four. A provider that ignores `max_tokens` can overshoot; the overshoot is recorded and blocks later requests, but it is not prevented.
 - Failed and timed-out attempts are treated as free. Some providers bill them.
 - Near-duplicate matching can miss paraphrases and, with a low threshold, could serve a close but wrong answer. The default threshold is 0.9 with a numbers-must-match guard, and it has not been tuned on real traffic.
-- Redaction is pattern based. It does not find names or addresses, and unusual phone formats can slip through.
+- Redaction is pattern based. It also catches the usual ways of writing around a filter (lowercase or hyphenated IBANs, cards with dots, `00` country prefixes, `(069)` area codes, `name [at] domain [dot] com`), but it does not find names or addresses, unusual phone formats can still slip through, and `name at domain.com` with a bare "at" is left alone so ordinary sentences are not redacted.
 - Quality tiers are labels you assign to models. The gateway does not measure answer quality.
 - All benchmark numbers come from simulated providers with invented parameters. They show the mechanism, not what your providers will do.
 - No streaming.

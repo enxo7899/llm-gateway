@@ -76,3 +76,43 @@ test('property: restoring a redacted text gives back the original when it has on
     assert.equal(restore(r.apply(text), r.map), text);
   }
 });
+
+test('PII written to slip past a filter is still redacted', () => {
+  const cases = {
+    'iban al47 2121 1009 0000 0002 3569 8741 please': 'iban',
+    'IBAN AL47-2121-1009-0000-0002-3569-8741 please': 'iban',
+    'card 4111.1111.1111.1111 expires soon': 'card',
+    'call 00355 69 555 0142 tomorrow': 'phone',
+    'office (069) 555 0310 mornings': 'phone',
+    'London desk 020 7946 0958': 'phone',
+    'mobile 0695550142': 'phone',
+    'elira.hoxha [at] example.com': 'email',
+    'elira.hoxha (at) example (dot) com': 'email',
+    'elira dot hoxha at example dot com': 'email',
+  };
+  for (const [text, type] of Object.entries(cases)) {
+    const { out, r } = redact(text);
+    assert.equal(r.counts[type], 1, `${text} -> ${out}`);
+  }
+});
+
+test('the wider patterns leave ordinary business text alone', () => {
+  const texts = [
+    'look at example.com for the price list',
+    'IBAN AL48 2121 1009 0000 0002 3569 8741 has a bad checksum',
+    'version 1.2.3.4.5.6.7.8.9.1.2.3.4 shipped',
+    'price 1.250.000 ALL for 18 pallets',
+    'invoice 2026 1119 0001 is paid',
+    'between 2026-11-19 and 2026-12-01',
+  ];
+  for (const text of texts) {
+    const { out } = redact(text);
+    assert.equal(out, text);
+  }
+});
+
+test('a spelled-out email comes back in the reply exactly as the user wrote it', () => {
+  const r = createRedactor();
+  const out = r.apply('Reply to elira.hoxha [at] example.com');
+  assert.equal(restore(`Sent to ${out.slice(9)}`, r.map), 'Sent to elira.hoxha [at] example.com');
+});

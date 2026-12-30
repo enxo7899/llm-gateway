@@ -200,43 +200,43 @@
     },
     "gateway-tight-budgets": {
       "requests": 1500,
-      "served": 944,
+      "served": 1218,
       "errors": 2,
       "errorRatePct": 0.13,
-      "blockedByBudget": 554,
+      "blockedByBudget": 280,
       "blockedByRateLimit": 0,
-      "totalCostEur": 0.7291,
-      "costPer1000ServedEur": 0.7724,
-      "p50Ms": 782,
-      "p95Ms": 2088,
+      "totalCostEur": 0.9487,
+      "costPer1000ServedEur": 0.7789,
+      "p50Ms": 791,
+      "p95Ms": 2109,
       "cacheHitRatePct": 13.8,
-      "cacheHits": 130,
+      "cacheHits": 168,
       "redactedItems": 166,
       "piiItemsSentUpstream": 0,
-      "retries": 122,
-      "requestsServedAfterFallback": 168,
+      "retries": 145,
+      "requestsServedAfterFallback": 190,
       "answeredBelowRequestedQuality": 0,
       "spendByTeamEur": {
-        "support": 0.3997,
-        "sales": 0.0797,
-        "ops": 0.2497
+        "support": 0.4497,
+        "sales": 0.1497,
+        "ops": 0.3494
       },
       "blockedByTeam": {
-        "support": 221,
-        "sales": 159,
-        "ops": 174
+        "support": 172,
+        "sales": 72,
+        "ops": 36
       },
-      "upstreamCalls": 938,
+      "upstreamCalls": 1197,
       "capsEur": {
-        "support": 0.4,
-        "sales": 0.08,
-        "ops": 0.25
+        "support": 0.45,
+        "sales": 0.15,
+        "ops": 0.35
       },
       "everyTeamWithinCap": true,
       "callsByProvider": {
-        "provider-a": 696,
-        "provider-b": 171,
-        "provider-c": 71
+        "provider-a": 910,
+        "provider-b": 194,
+        "provider-c": 93
       }
     }
   }
